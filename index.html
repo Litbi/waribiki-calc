@@ -1,165 +1,168 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>割引計算</title>
+
 <style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    background: #f5f5f5;
-    margin: 0;
-    padding: 20px;
-    color: #333;
-  }
-  .container {
-    max-width: 420px;
-    margin: 30px auto;
-    background: white;
-    padding: 24px;
-    border-radius: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,.08);
-  }
-  h1 { text-align: center; font-size: 24px; margin-top: 0; }
-  label { display: block; font-weight: bold; margin: 20px 0 8px; }
-  input {
-    width: 100%;
-    font-size: 24px;
-    padding: 14px;
-    border: 1px solid #ccc;
-    border-radius: 12px;
-  }
-  .buttons {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-  button {
-    font-size: 18px;
-    padding: 16px 8px;
-    border: none;
-    border-radius: 12px;
-    background: #e8e8e8;
-    color: #333;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  button.selected {
-    background: #238653;
-    color: white;
-  }
-  .result {
-    margin-top: 24px;
-    padding: 18px;
-    background: #e9f6ee;
-    border-radius: 14px;
-  }
-  .result-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin: 12px 0;
-  }
-  .result-row strong { font-size: 20px; }
-  .main-result {
-    color: #167340;
-    font-size: 28px !important;
-  }
-  .clear {
-    width: 100%;
-    margin-top: 20px;
-    background: #ddd;
-  }
-  .note {
-    text-align: center;
-    font-size: 12px;
-    color: #777;
-    margin-top: 16px;
-  }
+body {
+  font-family: sans-serif;
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 20px;
+  background: #fff3e0;
+  color: #5d4037;
+}
+
+h2 {
+  text-align: center;
+  color: #e65100;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  font-size: 20px;
+  margin-bottom: 15px;
+  border: 2px solid #ffb74d;
+  border-radius: 8px;
+  background: #fffdf9;
+  color: #5d4037;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+button {
+  padding: 14px 8px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #ffb74d;
+  color: #5d4037;
+  cursor: pointer;
+}
+
+button.selected {
+  background: #ff7800;
+  color: white;
+}
+
+.result {
+  background: #fffdf9;
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 8px;
+  border: 2px solid #ffcc80;
+}
+
+.row {
+  margin: 12px 0;
+  font-size: 17px;
+}
+
+.discountAmount {
+  color: #e53935;
+  font-weight: bold;
+}
+
+.clear {
+  width: 100%;
+  margin-top: 15px;
+  background: #ffcc80;
+  color: #5d4037;
+}
+
+button:active {
+  opacity: 0.8;
+}
 </style>
 </head>
+
 <body>
-<div class="container">
-  <h1>割引計算</h1>
 
-  <label for="price">元値（税抜・円）</label>
-  <input id="price" type="number" inputmode="decimal"
-         placeholder="価格を入力" oninput="calculate()">
+<h2>割引計算</h2>
 
-  <label>割引率</label>
-  <div class="buttons">
-    <button type="button" onclick="selectDiscount(10)">10%引</button>
-    <button type="button" onclick="selectDiscount(20)">20%引</button>
-    <button type="button" onclick="selectDiscount(30)">30%引</button>
-    <button type="button" onclick="selectDiscount(40)">40%引</button>
-    <button type="button" onclick="selectDiscount(50)">半額</button>
-  </div>
+<input
+  type="number"
+  id="price"
+  placeholder="税抜価格を入力"
+  min="0"
+>
 
-  <div class="result">
-    <div class="result-row">
-      <span>割引額</span>
-      <strong id="discountAmount">－</strong>
-    </div>
-    <div class="result-row">
-      <span>割引後（税抜）</span>
-      <strong id="afterPrice" class="main-result">－</strong>
-    </div>
-    <div class="result-row">
-      <span>割引後（税込10%）</span>
-      <strong id="taxPrice">－</strong>
-    </div>
-  </div>
-
-  <button type="button" class="clear" onclick="clearAll()">クリア</button>
-  <div class="note">※円未満切り捨て・消費税10%</div>
+<div class="buttons">
+  <button onclick="calc(5,this)">5%引</button>
+  <button onclick="calc(10,this)">10%引</button>
+  <button onclick="calc(20,this)">20%引</button>
+  <button onclick="calc(30,this)">30%引</button>
+  <button onclick="calc(40,this)">40%引</button>
+  <button onclick="calc(50,this)">半額</button>
 </div>
 
+<div class="result">
+  <div class="row">
+    割引額：
+    <span class="discountAmount" id="discount">-</span>
+  </div>
+
+  <div class="row">
+    割引後税抜価格：
+    <span id="after">-</span>
+  </div>
+
+  <div class="row">
+    割引後税込価格：
+    <span id="tax">-</span>
+  </div>
+</div>
+
+<button class="clear" onclick="clearAll()">クリア</button>
+
 <script>
-  let discount = 20;
+function calc(rate, btn) {
+  const priceInput = document.getElementById("price");
+  const price = Number(priceInput.value);
 
-  function selectDiscount(rate) {
-    discount = rate;
-    document.querySelectorAll(".buttons button").forEach(button => {
-      button.classList.remove("selected");
-    });
-    event.currentTarget.classList.add("selected");
-    calculate();
+  if (priceInput.value === "" || price < 0) {
+    return;
   }
 
-  function calculate() {
-    const input = document.getElementById("price").value;
-    if (input === "" || Number(input) < 0) {
-      document.getElementById("discountAmount").textContent = "－";
-      document.getElementById("afterPrice").textContent = "－";
-      document.getElementById("taxPrice").textContent = "－";
-      return;
-    }
+  document.querySelectorAll(".buttons button")
+    .forEach(b => b.classList.remove("selected"));
 
-    const price = Number(input);
-    const amount = Math.floor(price * discount / 100);
-    const after = Math.floor(price * (100 - discount) / 100);
-    const tax = Math.floor(after * 1.1);
+  btn.classList.add("selected");
 
-    document.getElementById("discountAmount").textContent =
-      amount.toLocaleString() + "円";
-    document.getElementById("afterPrice").textContent =
-      after.toLocaleString() + "円";
-    document.getElementById("taxPrice").textContent =
-      tax.toLocaleString() + "円";
-  }
+  const discount = Math.floor(price * rate / 100);
+  const after = price - discount;
+  const tax = Math.floor(after * 1.1);
 
-  function clearAll() {
-    document.getElementById("price").value = "";
-    calculate();
-    document.querySelectorAll(".buttons button").forEach(button => {
-      button.classList.remove("selected");
-    });
-    document.getElementById("price").focus();
-  }
+  document.getElementById("discount").textContent =
+    discount.toLocaleString() + "円";
 
-  document.querySelectorAll(".buttons button")[1].classList.add("selected");
+  document.getElementById("after").textContent =
+    after.toLocaleString() + "円";
+
+  document.getElementById("tax").textContent =
+    tax.toLocaleString() + "円";
+}
+
+function clearAll() {
+  document.getElementById("price").value = "";
+
+  document.getElementById("discount").textContent = "-";
+  document.getElementById("after").textContent = "-";
+  document.getElementById("tax").textContent = "-";
+
+  document.querySelectorAll(".buttons button")
+    .forEach(b => b.classList.remove("selected"));
+}
 </script>
+
 </body>
 </html>
